@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { X, Phone, MessageCircle, ShieldCheck } from 'lucide-react';
@@ -19,9 +19,25 @@ export function MobileNavigation({ open, onClose }: MobileNavigationProps) {
   const pathname = usePathname();
   const { siteContent } = useAdminStore();
 
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const prevPathnameRef = useRef(pathname);
+
   useEffect(() => {
-    onClose();
-  }, [pathname, onClose]);
+    if (prevPathnameRef.current !== pathname) {
+      prevPathnameRef.current = pathname;
+      onCloseRef.current();
+    }
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
 
   if (!open) return null;
 
@@ -32,7 +48,9 @@ export function MobileNavigation({ open, onClose }: MobileNavigationProps) {
       <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
       <aside className="relative z-10 flex h-full w-full max-w-xs flex-col bg-white shadow-modal">
         <div className="flex items-center justify-between border-b border-outline-variant/50 px-5 py-4">
-          <BrandLogo href="/" size="sm" />
+          <div onClick={onClose}>
+            <BrandLogo href="/" size="sm" />
+          </div>
           <button
             type="button"
             onClick={onClose}
@@ -51,6 +69,7 @@ export function MobileNavigation({ open, onClose }: MobileNavigationProps) {
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={onClose}
                 className={cn(
                   'flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold transition-colors',
                   active
@@ -65,6 +84,7 @@ export function MobileNavigation({ open, onClose }: MobileNavigationProps) {
           })}
           <Link
             href="/faq"
+            onClick={onClose}
             className="flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium text-on-surface-variant hover:bg-surface-container-low"
           >
             <span>FAQ &amp; Travel Guide</span>
@@ -103,6 +123,7 @@ export function MobileNavigation({ open, onClose }: MobileNavigationProps) {
 
           <Link
             href="/booking"
+            onClick={onClose}
             className="flex w-full items-center justify-center rounded-lg bg-primary-container px-4 py-3 text-sm font-bold text-white shadow-cta-blue"
           >
             Book Private Journey

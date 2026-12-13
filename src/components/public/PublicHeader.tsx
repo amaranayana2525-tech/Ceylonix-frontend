@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ChevronDown, Menu } from 'lucide-react';
@@ -34,13 +34,19 @@ export function PublicHeader() {
   const [toursOpen, setToursOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  const handleCloseMobile = useCallback(() => setMobileOpen(false), []);
+
   useEffect(() => {
     setToursOpen(false);
+    setMobileOpen(false);
   }, [pathname]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setToursOpen(false);
+      if (e.key === 'Escape') {
+        setToursOpen(false);
+        setMobileOpen(false);
+      }
     };
     const onClickOutside = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
@@ -163,6 +169,7 @@ export function PublicHeader() {
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
+              aria-expanded={mobileOpen}
               aria-label="Open navigation menu"
               className="lg:hidden rounded-lg border border-outline-variant/60 bg-white p-2 text-tertiary hover:bg-surface-container-low transition-colors"
             >
@@ -172,7 +179,7 @@ export function PublicHeader() {
         </div>
       </header>
 
-      <MobileNavigation open={mobileOpen} onClose={() => setMobileOpen(false)} />
+      <MobileNavigation open={mobileOpen} onClose={handleCloseMobile} />
     </>
   );
 }
